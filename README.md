@@ -115,6 +115,7 @@ def a_very_pretty_example():
   3. --verbose (all)
 - `python_version` [default: "3.11"] Version of Python to use. Accepts `major.minor` (e.g. "3.11") or an exact patch version; defaults to the latest 3.11.x
 - `todoon_version` [default: ""] Version of todoon to use ("" for the latest)
+- `checkout` [default: true] If true, the action checks out the repository itself. Set to false if your workflow already checks out the repository (for example with custom options), to avoid a second checkout.
 
 <!-- TOC --><a name="contributing"></a>
 ## Contributing
