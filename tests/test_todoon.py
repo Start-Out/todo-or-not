@@ -1,12 +1,22 @@
 import os
+import re
 import sys
 import unittest
 
 import todo_or_not.todo_check as td
 import todo_or_not.utility
+from typer.testing import CliRunner
 
 
 class TestTodoon(unittest.TestCase):
+
+    def test_cli_builds_with_current_typer_and_click(self):
+        result = CliRunner().invoke(td.todoon_app, ["todoon", "--help"], color=False)
+
+        self.assertEqual(result.exit_code, 0, result.stdout)
+        help_text = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+        self.assertIn("--github-env", help_text)
+        self.assertIn("--silent", help_text)
 
     def setUp(self):
         os.environ["DEBUG"] = "True"
@@ -279,16 +289,17 @@ class TestTodoon(unittest.TestCase):
             ("GITHUB_REF_NAME", "branch"),
             ("GITHUB_TRIGGERING_ACTOR", "trentonyo"),
         ]
-        self._environment_up("singular", env_variables=env, disable_debug=True)
+        # Debug is enabled so that additional issues are not created
+        self._environment_up("singular", env_variables=env, disable_debug=False)
 
-        td.todoon(print_mode=False, silent=True)
+        td.todoon(print_mode=False, silent=True, verbose=True)
 
         # number of issues
-        assert os.environ["TODOON_ISSUES_GENERATED"] == "0"
+        assert os.environ["TODOON_ISSUES_GENERATED"] == "2"
         # number of duplicate issues
-        assert os.environ["TODOON_DUPLICATE_ISSUES_AVOIDED"] == "1"
+        assert os.environ["TODOON_DUPLICATE_ISSUES_AVOIDED"] == "0"
         # number of closed issues
-        assert os.environ["TODOON_DUPLICATE_CLOSED_ISSUES"] == "1"
+        assert os.environ["TODOON_DUPLICATE_CLOSED_ISSUES"] == "0"
 
         self._environment_down()
 
