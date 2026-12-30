@@ -18,7 +18,7 @@
 | Action | `todo-or-not/action.yml` | Supports `token_broker_url`; falls back to legacy when empty; uncommitted |
 
 ## Target state
-- Broker deployed on Vercel at `https://token.creekstreet.digital/api/token`, Root Directory `apps/token-broker`.
+- Broker deployed on Vercel at `https://token.creekstreet.digital/api/v1/todoon`, Root Directory `apps/token-broker`.
 - Action's `token_broker_url` defaults to that URL. Legacy path removed.
 - EC2 stopped, `token-registry` archived, old App key deleted.
 
@@ -44,7 +44,7 @@
 ### Phase 2: Pilot
 1. Migrate the pilot consumer: `creekstreetdigital/creekstreetdigital` (`.github/workflows/ci.yml`), which already uses the action and has the App installed. It is pinned to `v0.14.11`, which predates `token_broker_url`, so point it at the 0.15.0 release (or a branch ref) for the pilot. It needs:
    - `permissions: id-token: write` in its workflow
-   - `token_broker_url: https://token.creekstreet.digital/api/token` on the action
+   - `token_broker_url: https://token.creekstreet.digital/api/v1/todoon` on the action
 2. For each, verify that issues are created, the token is scoped to that repo, and the deprecation warning is gone.
 3. Check one full scheduled run.
 
@@ -58,7 +58,7 @@
 **Exit:** all known consumers have migrated, or have agreed to the cutover date.
 
 ### Phase 4: Cutover
-1. Set the action's `token_broker_url` default to `https://token.creekstreet.digital/api/token`. The input stays, so self-hosted brokers can override it.
+1. Set the action's `token_broker_url` default to `https://token.creekstreet.digital/api/v1/todoon`. The input stays, so self-hosted brokers can override it.
 2. Release a major version that removes the legacy steps. From then on, consumers that haven't added `id-token: write` fail with a clear error.
 3. Update the README.
 
