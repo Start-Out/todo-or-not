@@ -52,7 +52,7 @@
 
 ### Phase 3: Announce and sunset
 1. Present this plan to StartOut, with the cutover date.
-2. Give everyone a 60-day window.
+2. Cutover date: 1 March 2027. The window runs from the announcement until then.
 3. Consumers keep working on the legacy path during the window, with a deprecation warning in their logs.
 
 **Exit:** all known consumers have migrated, or have agreed to the cutover date.
@@ -91,7 +91,7 @@
 2. Moving TODO-or-not into the CSD org. Optional. It saves no minutes because the repo is public.
 
 ## Decided
-- Sunset window: 60 days.
+- Cutover date: 1 March 2027 (62 days from 29 Dec 2026).
 - No owner allowlist. Installation is the authorization.
 - Broker stays in the CSD monorepo for now. No separate public repo.
 - Rotate the App key at Phase 5.
@@ -138,7 +138,7 @@ Not covered by these searches: forks and anything outside the default branch. Th
 >   id-token: write
 > ```
 >
-> Until [cutover date], the action keeps working on the old path and logs a deprecation warning. After that, workflows without `id-token: write` fail with a clear error. Questions? [contact].
+> Until 1 March 2027, the action keeps working on the old path and logs a deprecation warning. After that, workflows without `id-token: write` fail with a clear error. Questions? [contact].
 
 ### Cutover release notes (Phase 4)
 > Breaking change: TODO-or-not now authenticates through `token.creekstreet.digital`. Workflows must add `permissions: id-token: write`. The `python_version` default is now `"3.11"`. If you pin an older version of the action, nothing changes for you until you upgrade.
