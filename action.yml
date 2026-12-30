@@ -36,9 +36,9 @@ inputs:
     default: 2
     type: number
   python_version:
-    description: 'Version of Python to use (defaults to 3.11.7)'
+    description: 'Version of Python to use. Accepts a major.minor (e.g. "3.11") or an exact patch version; defaults to the latest 3.11.x. Project requires Python ^3.11.'
     required: false
-    default: "3.11.7"
+    default: "3.11"
     type: string
   todoon_version:
     description: 'Version of todoon to use (defaults to "" for the latest)'

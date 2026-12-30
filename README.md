@@ -113,7 +113,7 @@ def a_very_pretty_example():
   1. --quiet (summary) 
   2. (default) 
   3. --verbose (all)
-- `python_version` [default: "3.11.7"] Version of Python to use (defaults to 3.11.7)
+- `python_version` [default: "3.11"] Version of Python to use. Accepts `major.minor` (e.g. "3.11") or an exact patch version; defaults to the latest 3.11.x
 - `todoon_version` [default: ""] Version of todoon to use ("" for the latest)
 
 <!-- TOC --><a name="contributing"></a>
