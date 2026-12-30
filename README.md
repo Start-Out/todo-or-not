@@ -29,19 +29,17 @@ Install [the app on GitHub](https://github.com/apps/todo-or-not) and [use todoon
 ```yaml
 permissions:
   contents: read
-  issues: write
-  id-token: write   # required: authenticates the action via the TODO-or-not token broker
+  id-token: write   # required: the action authenticates via the TODO-or-not token broker
 
 jobs:
   todoon:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - name: run-todoon
         uses: Start-Out/todo-or-not@v1
 ```
 
-The action authenticates through the hosted token broker (`token_broker_url`, default `https://token.creekstreet.digital/api/token`). `id-token: write` is required so the broker can verify the workflow.
+The action checks out your repository itself and needs no other setup. It authenticates through the hosted token broker (`token_broker_url`, default `https://token.creekstreet.digital/api/token`), which is why `id-token: write` is required.
 
 > **Upgrading from v0.x:** the old EC2 token service has been removed. Add `id-token: write` to your workflow's `permissions`. Workflows without it fail with a clear error.
 
