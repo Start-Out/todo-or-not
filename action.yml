@@ -43,7 +43,7 @@ inputs:
   token_broker_url:
     description: 'URL of the todoon token broker. Defaults to the hosted broker. Override only to point at your own broker (you must register your own GitHub App). Requires permissions: id-token: write in your workflow.'
     required: false
-    default: "https://token.creekstreet.digital/api/token"
+    default: "https://token.creekstreet.digital/api/v1/todoon"
     type: string
   todoon_version:
     description: 'Version of todoon to use (defaults to "" for the latest)'
