@@ -45,11 +45,19 @@ inputs:
     required: false
     default: ""
     type: string
+  checkout:
+    description: 'If true (default), the action checks out the repository itself. Set to false if your workflow has already checked out the repository (for example with custom checkout options); this avoids a second checkout and duplicate credentials.'
+    required: false
+    default: true
+    type: boolean
 runs:
   using: "composite"
   steps:
     - name: Checkout code
+      if: inputs.checkout != 'false'
       uses: actions/checkout@v3
+      with:
+        persist-credentials: false
 
     - name: Set up Python ${{ inputs.python_version }}
       uses: actions/setup-python@v3
