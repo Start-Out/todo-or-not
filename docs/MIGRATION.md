@@ -42,13 +42,13 @@
 **Exit:** the release is published and tagged.
 
 ### Phase 2: Pilot
-1. Migrate two consumers: the day-job repo and one StartOut repo. Each needs:
+1. Migrate the pilot consumer: `creekstreetdigital/creekstreetdigital` (`.github/workflows/ci.yml`), which already uses the action and has the App installed. It is pinned to `v0.14.11`, which predates `token_broker_url`, so point it at the 0.15.0 release (or a branch ref) for the pilot. It needs:
    - `permissions: id-token: write` in its workflow
    - `token_broker_url: https://token.creekstreet.digital/api/token` on the action
 2. For each, verify that issues are created, the token is scoped to that repo, and the deprecation warning is gone.
 3. Check one full scheduled run.
 
-**Exit:** both pilot repos pass a full run through the broker.
+**Exit:** the pilot repo passes a full run through the broker.
 
 ### Phase 3: Announce and sunset
 1. Present this plan to StartOut, with the cutover date.
@@ -62,7 +62,7 @@
 2. Release a major version that removes the legacy steps. From then on, consumers that haven't added `id-token: write` fail with a clear error.
 3. Update the README.
 
-**Exit:** the major version is published, and the pilot repos still pass.
+**Exit:** the major version is published, and the pilot repo still passes.
 
 **Note on who breaks:** existing users on a floating major tag (such as `@v3`) break when the new major is published, unless they've already added the permission. Users pinned to an older exact tag or commit keep the legacy action until EC2 is stopped in Phase 5.
 
@@ -119,7 +119,7 @@ Also matched but not consumers: `junaid-mohammad/Todo-Or-Not-Todo`, `kingavatar/
 
 Dependents page entries checked: `alphavector/all` (last pushed 2024-10-22) and `Lyn4ever29/pipy_server` (last pushed 2024-08-30; its description is a Chinese-language "local PyPI mirror server" project). Neither has any reference to TODO-or-not in code search, so the dependents page is listing them through package metadata rather than the action. Neither is affected by the cutover.
 
-Day-job org: confirmed to use TODO-or-not in exactly one repo, which the owner will migrate.
+Correction: the day-job repo (`mindquilt/nextgen`) runs the CLI directly via pip and does not use the action, so the cutover does not affect it. The only action consumer found in the monorepo is `creekstreetdigital/creekstreetdigital`, which is the pilot in Phase 2.
 
 Not covered by these searches: forks and anything outside the default branch. The dependents page has been checked by hand (see above).
 
