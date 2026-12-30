@@ -27,9 +27,21 @@ Install [the app on GitHub](https://github.com/apps/todo-or-not) and [use todoon
 [<img src="https://github.com/user-attachments/assets/3db70b41-f7af-4dcf-aae1-44d44e3d4340" alt="Install TODO-Or-Not on GitHub" width="45%"/>](https://github.com/apps/todo-or-not/installations/new)
 
 ```yaml
-  - name: run-todoon
-    uses: Start-Out/todo-or-not@v0.14.7           
+permissions:
+  contents: read
+  id-token: write   # required: the action authenticates via the TODO-or-not token broker
+
+jobs:
+  todoon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: run-todoon
+        uses: Start-Out/todo-or-not@v1
 ```
+
+The action checks out your repository itself and needs no other setup. It authenticates through the hosted token broker (`token_broker_url`, default `https://token.creekstreet.digital/api/v1/todoon`), which is why `id-token: write` is required.
+
+> **Upgrading from v0.x:** the old EC2 token service has been removed. Add `id-token: write` to your workflow's `permissions`. Workflows without it fail with a clear error.
 
 [Try it out locally! (see on PyPi)](https://pypi.org/project/todo-or-not/)  
 Or, if you are using Arch Linux, there is an [AUR Package](https://aur.archlinux.org/packages/python-todo-or-not) maintained by @mward25.
@@ -115,6 +127,7 @@ def a_very_pretty_example():
   3. --verbose (all)
 - `python_version` [default: "3.11"] Version of Python to use. Accepts `major.minor` (e.g. "3.11") or an exact patch version; defaults to the latest 3.11.x
 - `todoon_version` [default: ""] Version of todoon to use ("" for the latest)
+- `token_broker_url` [default: `https://token.creekstreet.digital/api/v1/todoon`] Token broker used to authenticate the action. Override only if you run your own broker with your own GitHub App.
 - `checkout` [default: true] If true, the action checks out the repository itself. Set to false if your workflow already checks out the repository (for example with custom options), to avoid a second checkout.
 
 <!-- TOC --><a name="contributing"></a>
