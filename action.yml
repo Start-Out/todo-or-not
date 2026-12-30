@@ -40,6 +40,11 @@ inputs:
     required: false
     default: "3.11"
     type: string
+  token_broker_url:
+    description: 'URL of the todoon token broker (e.g. https://<host>/api/token). Leave empty to use the deprecated token-registry. Requires permissions: id-token: write.'
+    required: false
+    default: ""
+    type: string
   todoon_version:
     description: 'Version of todoon to use (defaults to "" for the latest)'
     required: false
@@ -64,21 +69,45 @@ runs:
       with:
         python-version: ${{ inputs.python_version }}
 
-    # Insert the steps from your reusable workflow (todoon.yml) here
-    - name: Get TODO-Or-Not JWT
+    # Preferred: exchange this workflow's GitHub OIDC token for a repo-scoped
+    # installation token from the todoon token broker. Requires the caller
+    # workflow to grant `permissions: id-token: write`.
+    - name: Get TODO-Or-Not token (broker)
+      if: inputs.token_broker_url != ''
       shell: bash
       run: |
-        # URL of the API endpoint
+        if [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then
+          echo "::error::Token broker requires 'permissions: id-token: write' in your workflow."
+          exit 1
+        fi
+        OIDC=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=todoon" | jq -r .value)
+        RESPONSE=$(curl -s -X POST "${{ inputs.token_broker_url }}" \
+          -H "Authorization: Bearer $OIDC")
+        INSTALL_ACCESS_TOKEN=$(echo "$RESPONSE" | jq -r .token)
+        if [ -z "$INSTALL_ACCESS_TOKEN" ] || [ "$INSTALL_ACCESS_TOKEN" == "null" ]; then
+          echo "::error::Token broker did not return a token: $RESPONSE"
+          exit 1
+        fi
+        echo "::add-mask::$INSTALL_ACCESS_TOKEN"
+        echo "INSTALL_ACCESS_TOKEN=$INSTALL_ACCESS_TOKEN" >> $GITHUB_ENV
+
+    # DEPRECATED legacy path (EC2 token-registry). Used only when token_broker_url
+    # is not set. Scheduled for removal after the sunset period.
+    - name: Get TODO-Or-Not JWT (deprecated)
+      if: inputs.token_broker_url == ''
+      shell: bash
+      run: |
+        echo "::warning::Using the deprecated token-registry. Set token_broker_url and add 'permissions: id-token: write' to migrate."
         URL="http://todoon-auth.trentonyo.com/token"
-        # JSON payload
         PAYLOAD='{"app_id": "853479"}'
-        # Make the POST request and capture the response
         RESPONSE=$(curl -s -X POST $URL -H "Content-Type: application/json" -d "$PAYLOAD")
-        # Extract the token using sed
         JWT_TOKEN=$(echo $RESPONSE | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+        echo "::add-mask::$JWT_TOKEN"
         echo "JWT_TOKEN=$JWT_TOKEN" >> $GITHUB_ENV
 
-    - name: Get Installation ID
+    - name: Get Installation ID (deprecated)
+      if: inputs.token_broker_url == ''
       shell: bash
       run: |
         INSTALLATION_ID=$(curl -s -X GET \
@@ -90,11 +119,11 @@ runs:
       env:
         JWT_TOKEN: ${{ env.JWT_TOKEN }}
 
-    - name: Generate Installation Token
+    - name: Generate Installation Token (deprecated)
+      if: inputs.token_broker_url == ''
       shell: bash
       id: generate_installation_token
       run: |
-        echo "Generating Installation Token"
         if [ -z "$INSTALLATION_ID" ] || [ "$INSTALLATION_ID" == "null" ]; then
           echo "Installation ID not found, exiting."
           exit 1
@@ -108,6 +137,7 @@ runs:
           echo "Installation Access Token not found, exiting."
           exit 1
         fi
+        echo "::add-mask::$INSTALL_ACCESS_TOKEN"
         echo "INSTALL_ACCESS_TOKEN=$INSTALL_ACCESS_TOKEN" >> $GITHUB_ENV
       env:
         JWT_TOKEN: ${{ env.JWT_TOKEN }}
