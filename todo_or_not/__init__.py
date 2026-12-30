@@ -7,7 +7,7 @@ import datetime
 #
 #####################################################
 
-__version__ = "0.14.11"
+__version__ = "0.15.0"
 iso_string = "2024-09-15"
 
 version_date = datetime.date.fromisoformat(iso_string)
