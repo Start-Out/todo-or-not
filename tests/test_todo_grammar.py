@@ -203,6 +203,24 @@ class TestTodoGrammarC(unittest.TestCase):
         self.grammar = TodoGrammar("cpp")
         self.grammar.build()
 
+    def test_ignore_keywords_preceded_by_letters(self):
+        for code in (
+            "/// Does damage to the user, then resets damageToDo and critToDo",
+            "// preFIXME",
+            "// étéTODO",
+        ):
+            with self.subTest(code=code):
+                self.assertIsNone(self.grammar.safe_parse(code))
+
+    def test_ignore_embedded_keywords_in_mixed_comments(self):
+        code = "// damageToDo (FiXmE) critToDo"
+        self.assertEqual(self.grammar.safe_parse(code).found_keys, ["fixme"])
+
+    def test_keep_keywords_after_non_letters(self):
+        for code in ("// [ToDo]", "// _TODO", "// 1TODO"):
+            with self.subTest(code=code):
+                self.assertEqual(self.grammar.safe_parse(code).found_keys, ["todo"])
+
     def test_simple_line_comment(self):
         code = "//todo"
         expected_hit = Hit("file", 1, ["todo"], [code], 0)

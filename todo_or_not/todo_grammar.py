@@ -6,6 +6,10 @@ import ply.yacc as yacc
 
 from todo_or_not.todo_hit import Hit
 
+# A preceding Unicode letter makes the keyword part of a word. Keep digits and
+# underscores valid as separators, and match the keyword itself in either case.
+KEYWORD_PATTERN = r"(?<![^\W\d_])(?ai:todo|fixme)"
+
 C_LIKE = {"line_comment": "//", "block_comment": {"start": r"/\*", "end": r"\*/"}}
 
 comment_symbols = {
@@ -76,7 +80,9 @@ class TodoGrammar:
 
         # Regular expression rules for simple tokens
         self.t_CODE_BEFORE_COMMENT = f'^[^{comment_symbols[self.language]["line_comment"]}]*(?=[{comment_symbols[self.language]["line_comment"]}])'
-        self.t_COMMENT_UP_TO_KEY = f'[{comment_symbols[self.language]["line_comment"]}].*([tT][oO][dD][oO]|[fF][iI][xX][mM][eE])'
+        self.t_COMMENT_UP_TO_KEY = (
+            f'[{comment_symbols[self.language]["line_comment"]}].*{KEYWORD_PATTERN}'
+        )
         self.t_REST_OF_COMMENT = f".+"
 
     # Define a rule so we can track line numbers
@@ -119,7 +125,7 @@ class TodoGrammar:
         """todo_line_comment_body   : COMMENT_UP_TO_KEY REST_OF_COMMENT
         | COMMENT_UP_TO_KEY"""
 
-        keywords = re.findall(r"(todo|fixme)", p[1].lower())
+        keywords = [key.lower() for key in re.findall(KEYWORD_PATTERN, p[1])]
         body = f"{p[1]} {p[2]}" if len(p) > 2 else p[1]
 
         _structured = body.split("|", 1)
